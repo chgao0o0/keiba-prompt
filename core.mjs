@@ -1,13 +1,14 @@
 export const KEYS = ['initial','revision'];
 // Only migrate an exact, unedited previous standard template.
-export async function migrateTemplate(saved, standard, priorHash) {
+export async function migrateTemplate(saved, standard, priorHashes) {
   if (typeof saved !== 'string' || !saved.trim()) return standard;
   if (saved === standard) return saved;
-  if (!priorHash || !globalThis.crypto?.subtle) return saved;
+  const hashes = Array.isArray(priorHashes) ? priorHashes : [priorHashes];
+  if (!hashes.some(Boolean) || !globalThis.crypto?.subtle) return saved;
   try {
     const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(saved));
     const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-    return hex === priorHash ? standard : saved;
+    return hashes.includes(hex) ? standard : saved;
   } catch { return saved; }
 }
 export function generatePrompt(template, race, budget) {

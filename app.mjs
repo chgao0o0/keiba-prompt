@@ -1,10 +1,10 @@
-import {KEYS, generatePrompt, formatTimeOffset, decodeText, migrateTemplate} from './core.mjs?v=1.1';
+import {KEYS, generatePrompt, formatTimeOffset, decodeText, migrateTemplate} from './core.mjs?v=1.2';
 const $=id=>document.getElementById(id);
 const storageKey='keiba-prompt-kit.v1';
 const labels={initial:'初回予想',revision:'直前修正'};
 const legacyHashes={
- initial:'dc2c64699d79b04d23f4a10b2e3205e0c22fe0e21c0fe9a65d62817dd96b3276',
- revision:'e4df487c5ed3d01c545178d4111244e997b16393ead6287e28c4c8e453527876'
+ initial:['dc2c64699d79b04d23f4a10b2e3205e0c22fe0e21c0fe9a65d62817dd96b3276','9b5af485c3c9c4a3d32c073981090bbc5065dcb8dc3bbe91061ad9c3f1bb18d0'],
+ revision:['e4df487c5ed3d01c545178d4111244e997b16393ead6287e28c4c8e453527876','e65e3ccc5bc03322cef9939312594cdbd4e47d4c1ab12337662d2e4b5c00e46f']
 };
 let storageAvailable=true, state={race:'',budget:'1000',postTime:'',templates:{}};
 try{
@@ -111,7 +111,7 @@ function refreshEditor(){
  const text=drafts[activeEditor]??'';
  $('charCount').textContent=text.length.toLocaleString('ja-JP')+'文字';
  const dirty=text!==state.templates[activeEditor];
- $('saveState').textContent=!ready?'読み込み中…':dirty?'未保存の変更あり':state.templates[activeEditor]===defaults[activeEditor]?'標準 Ver.1.2':'カスタム・保存済み';
+ $('saveState').textContent=!ready?'読み込み中…':dirty?'未保存の変更あり':state.templates[activeEditor]===defaults[activeEditor]?'標準 Ver.1.3':'カスタム・保存済み';
  $('saveState').style.color=dirty?'#9b5b23':'';
  $('saveBtn').disabled=!ready||!text.trim()||!dirty;
 }
@@ -135,9 +135,9 @@ $('saveBtn').addEventListener('click',()=>{
  if(activePreview)refreshPreview(false);
 });
 $('resetBtn').addEventListener('click',()=>{
- if(!ready)return;if(!confirm(labels[activeEditor]+'を最新の標準テンプレート Ver.1.2 に戻しますか？（保存するまでは現在の保存内容は変わりません）'))return;
+ if(!ready)return;if(!confirm(labels[activeEditor]+'を最新の標準テンプレート Ver.1.3 に戻しますか？（保存するまでは現在の保存内容は変わりません）'))return;
  drafts[activeEditor]=defaults[activeEditor];$('editor').value=drafts[activeEditor];refreshEditor();
- setMessage('editorMessage','標準テンプレート Ver.1.2 を読み込みました。「保存する」で反映します。');
+ setMessage('editorMessage','標準テンプレート Ver.1.3 を読み込みました。「保存する」で反映します。');
 });
 $('fileInput').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;const target=activeEditor;e.target.value='';
@@ -162,7 +162,7 @@ window.addEventListener('beforeunload',e=>{
 async function init(){
  try{
   const results=await Promise.all(KEYS.map(async k=>{
-   const res=await fetch(k+'.txt?v=1.2');if(!res.ok)throw new Error('template unavailable');return [k,await res.text()];
+   const res=await fetch(k+'.txt?v=1.3');if(!res.ok)throw new Error('template unavailable');return [k,await res.text()];
   }));
   defaults=Object.fromEntries(results);
   for(const key of KEYS){
