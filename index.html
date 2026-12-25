@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14352e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>競馬プロンプト</title>
+<meta name="description" content="競馬予想用テンプレートを編集・保存し、レース名と予算を差し込んでコピーするツール">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header"><div class="header-inner">
+  <div class="brand">競馬プロンプト<span class="version">Ver. 1.0</span></div>
+  <div class="header-note">PROMPT TOOL</div>
+</div></header>
+<main>
+  <nav class="nav" aria-label="画面切り替え">
+    <button class="nav-btn active" id="generateTab" aria-controls="generatePanel" aria-pressed="true">プロンプト生成</button>
+    <button class="nav-btn" id="editTab" aria-controls="editPanel" aria-pressed="false">テンプレート編集</button>
+  </nav>
+  <section id="generatePanel">
+    <h1>レース情報</h1>
+    <div class="panel race-panel">
+      <form id="raceForm" autocomplete="off">
+        <label for="race">対象レース</label>
+        <input id="race" name="race" type="text" placeholder="例：12/26 阪神11R 阪神カップ" required>
+        <div class="input-grid">
+          <div><label for="budget">予算上限</label><div class="input-with-unit"><input id="budget" name="budget" type="number" inputmode="numeric" min="0" step="100" value="1000" required><span>円</span></div></div>
+          <div><label for="postTime">発走時刻 <span class="optional">任意</span></label><input id="postTime" name="postTime" type="time"></div>
+        </div>
+        <div class="quick-values" aria-label="予算の入力候補"><button type="button" data-budget="1000">1,000円</button><button type="button" data-budget="2000">2,000円</button><button type="button" data-budget="3000">3,000円</button><button type="button" data-budget="5000">5,000円</button></div>
+      </form>
+    </div>
+    <div class="section-header"><h2>プロンプト</h2><span id="readyStatus" class="subtle">テンプレート読み込み中…</span></div>
+    <div class="stage">
+      <div class="stage-head"><div><h3>初回予想</h3><p>全頭分析・暫定予想</p></div><span class="timing" id="initialTime">30分前</span></div>
+      <div class="stage-actions"><button class="outline preview-btn" data-preview="initial">確認</button><button class="primary copy-btn" data-copy="initial" disabled>生成してコピー</button></div>
+    </div>
+    <div class="stage">
+      <div class="stage-head"><div><h3>直前修正</h3><p>最新情報・最終買い目</p></div><span class="timing" id="revisionTime">15分前</span></div>
+      <div class="stage-actions"><button class="outline preview-btn" data-preview="revision">確認</button><button class="primary copy-btn" data-copy="revision" disabled>生成してコピー</button></div>
+    </div>
+    <div class="finish-line"><span>買い目確認の目安</span><strong id="purchaseTime">発走10分前</strong></div>
+    <div id="copyMessage" role="status" aria-live="polite" class="feedback" hidden></div>
+    <div id="previewPanel" class="panel preview-panel" hidden>
+      <div class="section-header"><h2 id="previewTitle">生成内容</h2><button type="button" class="small-text" id="closePreview">閉じる</button></div>
+      <textarea id="previewText" aria-label="生成したプロンプト" readonly spellcheck="false" rows="10"></textarea>
+      <div class="section-header preview-foot"><span class="subtle" id="previewCount"></span><button id="copyPreview" class="primary compact">コピー</button></div>
+    </div>
+    <p class="footnote">直前修正は初回予想と同じAIのチャットに貼り付けてください。</p>
+  </section>
+  <section id="editPanel" hidden>
+    <div class="section-header title-section"><h1>テンプレート編集</h1><span class="subtle" id="saveState">読み込み中…</span></div>
+    <div class="panel editor-panel">
+      <div class="segment" aria-label="編集するテンプレート">
+        <button class="segment-btn active" data-editor="initial" aria-pressed="true">初回予想</button>
+        <button class="segment-btn" data-editor="revision" aria-pressed="false">直前修正</button>
+      </div>
+      <div class="import-row">
+        <label class="outline file-btn" for="fileInput" tabindex="0" role="button">ファイルを読み込む</label>
+        <input id="fileInput" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
+        <button class="outline" id="exportBtn">TXT書き出し</button>
+      </div>
+      <p class="file-note">TXT / Markdown（.md）対応</p>
+      <div class="field-label"><label for="editor">テンプレート本文</label><span class="subtle" id="charCount">0文字</span></div>
+      <div class="token-row"><button class="token" data-token="{{race}}">＋ レース名</button><button class="token" data-token="{{budget}}">＋ 予算</button></div>
+      <textarea id="editor" aria-label="テンプレート本文" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="テンプレートを入力するか、ファイルを読み込んでください。"></textarea>
+      <p class="token-help"><code>{{race}}</code> と <code>{{budget}}</code> が生成時に自動置換されます。</p>
+      <div id="editorMessage" class="feedback" role="status" aria-live="polite" hidden></div>
+      <div class="editor-actions"><button class="outline" id="resetBtn">初期版に戻す</button><button class="primary" id="saveBtn" disabled>保存する</button></div>
+    </div>
+    <p class="footnote">変更はこの端末のブラウザに保存されます。別の端末へ移すときはTXT書き出しを利用してください。</p>
+  </section>
+  <footer>競馬プロンプト <span>•</span> テンプレート Ver.1.1</footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
