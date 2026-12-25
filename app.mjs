@@ -1,7 +1,11 @@
-import {KEYS, generatePrompt, formatTimeOffset, decodeText} from './core.mjs';
+import {KEYS, generatePrompt, formatTimeOffset, decodeText, migrateTemplate} from './core.mjs?v=1.1';
 const $=id=>document.getElementById(id);
 const storageKey='keiba-prompt-kit.v1';
 const labels={initial:'初回予想',revision:'直前修正'};
+const legacyHashes={
+ initial:'dc2c64699d79b04d23f4a10b2e3205e0c22fe0e21c0fe9a65d62817dd96b3276',
+ revision:'e4df487c5ed3d01c545178d4111244e997b16393ead6287e28c4c8e453527876'
+};
 let storageAvailable=true, state={race:'',budget:'1000',postTime:'',templates:{}};
 try{
   const raw=localStorage.getItem(storageKey);
@@ -107,7 +111,7 @@ function refreshEditor(){
  const text=drafts[activeEditor]??'';
  $('charCount').textContent=text.length.toLocaleString('ja-JP')+'文字';
  const dirty=text!==state.templates[activeEditor];
- $('saveState').textContent=!ready?'読み込み中…':dirty?'未保存の変更あり':'保存済み';
+ $('saveState').textContent=!ready?'読み込み中…':dirty?'未保存の変更あり':state.templates[activeEditor]===defaults[activeEditor]?'標準 Ver.1.2':'カスタム・保存済み';
  $('saveState').style.color=dirty?'#9b5b23':'';
  $('saveBtn').disabled=!ready||!text.trim()||!dirty;
 }
@@ -131,9 +135,9 @@ $('saveBtn').addEventListener('click',()=>{
  if(activePreview)refreshPreview(false);
 });
 $('resetBtn').addEventListener('click',()=>{
- if(!ready)return;if(!confirm(labels[activeEditor]+'を初期テンプレートに戻しますか？（保存するまでは現在の保存内容は変わりません）'))return;
+ if(!ready)return;if(!confirm(labels[activeEditor]+'を最新の標準テンプレート Ver.1.2 に戻しますか？（保存するまでは現在の保存内容は変わりません）'))return;
  drafts[activeEditor]=defaults[activeEditor];$('editor').value=drafts[activeEditor];refreshEditor();
- setMessage('editorMessage','初期テンプレートを読み込みました。「保存する」で反映します。');
+ setMessage('editorMessage','標準テンプレート Ver.1.2 を読み込みました。「保存する」で反映します。');
 });
 $('fileInput').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;const target=activeEditor;e.target.value='';
@@ -158,10 +162,14 @@ window.addEventListener('beforeunload',e=>{
 async function init(){
  try{
   const results=await Promise.all(KEYS.map(async k=>{
-   const res=await fetch(k+'.txt');if(!res.ok)throw new Error('template unavailable');return [k,await res.text()];
+   const res=await fetch(k+'.txt?v=1.2');if(!res.ok)throw new Error('template unavailable');return [k,await res.text()];
   }));
   defaults=Object.fromEntries(results);
-  for(const key of KEYS){if(!state.templates[key])state.templates[key]=defaults[key];drafts[key]=state.templates[key];}
+  for(const key of KEYS){
+   state.templates[key]=await migrateTemplate(state.templates[key],defaults[key],legacyHashes[key]);
+   drafts[key]=state.templates[key];
+  }
+  persist();
   ready=true;document.querySelectorAll('[data-copy]').forEach(b=>b.disabled=false);
   $('readyStatus').textContent='2種類のテンプレート';openEditor('initial');
   if(!storageAvailable)setMessage('copyMessage','端末への保存が無効です。変更を保持するにはTXT書き出しを利用してください。',true);

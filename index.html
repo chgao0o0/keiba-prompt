@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="header"><div class="header-inner">
-  <div class="brand">競馬プロンプト<span class="version">Ver. 1.0</span></div>
+  <div class="brand">競馬プロンプト<span class="version">Ver. 1.1</span></div>
   <div class="header-note">PROMPT TOOL</div>
 </div></header>
 <main>
@@ -68,12 +68,12 @@
       <textarea id="editor" aria-label="テンプレート本文" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="テンプレートを入力するか、ファイルを読み込んでください。"></textarea>
       <p class="token-help"><code>{{race}}</code> と <code>{{budget}}</code> が生成時に自動置換されます。</p>
       <div id="editorMessage" class="feedback" role="status" aria-live="polite" hidden></div>
-      <div class="editor-actions"><button class="outline" id="resetBtn">初期版に戻す</button><button class="primary" id="saveBtn" disabled>保存する</button></div>
+      <div class="editor-actions"><button class="outline" id="resetBtn">標準版を読み込む</button><button class="primary" id="saveBtn" disabled>保存する</button></div>
     </div>
     <p class="footnote">変更はこの端末のブラウザに保存されます。別の端末へ移すときはTXT書き出しを利用してください。</p>
   </section>
-  <footer>競馬プロンプト <span>•</span> テンプレート Ver.1.1</footer>
+  <footer>競馬プロンプト <span>•</span> 標準テンプレート Ver.1.2</footer>
 </main>
-<script type="module" src="app.mjs"></script>
+<script type="module" src="app.mjs?v=1.1"></script>
 </body>
 </html>
